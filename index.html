@@ -1,85 +1,199 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Website</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --background: #090b10;
-      --surface: #12151d;
-      --text: #f7f8fa;
-      --muted: #a6adbb;
-      --accent: #7c8cff;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      min-height: 100vh;
-      margin: 0;
-      display: grid;
-      place-items: center;
-      font-family: Inter, system-ui, -apple-system, BlinkMacFont, "Segoe UI", sans-serif;
-      color: var(--text);
-      background:
-        radial-gradient(circle at 20% 20%, rgba(124, 140, 255, 0.18), transparent 28rem),
-        var(--background);
-    }
-
-    main {
-      width: min(680px, calc(100% - 40px));
-      padding: 48px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 24px;
-      background: rgba(18, 21, 29, 0.88);
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
-    }
-
-    .eyebrow {
-      margin: 0 0 12px;
-      color: var(--accent);
-      font-size: 0.82rem;
-      font-weight: 800;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: clamp(2.5rem, 10vw, 5rem);
-      line-height: 0.95;
-      letter-spacing: -0.06em;
-    }
-
-    p {
-      max-width: 520px;
-      margin: 24px 0 32px;
-      color: var(--muted);
-      font-size: 1.08rem;
-      line-height: 1.7;
-    }
-
-    a {
-      display: inline-block;
-      padding: 12px 18px;
-      border-radius: 999px;
-      color: white;
-      background: var(--accent);
-      font-weight: 800;
-      text-decoration: none;
-    }
-
-    a:hover { filter: brightness(1.08); }
-  </style>
-</head>
-<body>
-  <main>
-    <p class="eyebrow">Welcome</p>
-    <h1>Hello, world.</h1>
-    <p>This is my new website, hosted with GitHub Pages.</p>
-    <a href="https://github.com/carlolikestonotcode/my-website">View repository</a>
-  </main>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Shot Coach</title>
+<meta name="claude:search" content="A minimalist AI basketball shooting coach, similar to jump shot analysis apps. Choose a short video of one shot and get a form score, what looks good, fixes and drills.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--fg:#14181f;--mute:#667080;--line:#e3e6ea;--accent:#c4500f;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#11151c;--fg:#eef0f3;--mute:#98a2b0;--line:#2a313c;--accent:#ff8a42}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#11151c;--fg:#eef0f3;--mute:#98a2b0;--line:#2a313c;--accent:#ff8a42}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.5 Barlow,system-ui,sans-serif}
+main{max-width:30rem;margin:auto;padding:2.5rem 1.25rem}
+h1{font-size:2.2rem;margin:0}h2{font-size:1.1rem;margin:1.75rem 0 .25rem}
+p{margin:.4rem 0}.mute{color:var(--mute);font-size:.95rem}
+label,select,button{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.7rem;display:block;width:100%;box-sizing:border-box;margin-top:.75rem}
+button{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}
+button:disabled{opacity:.4}
+video{display:block;width:100%;max-height:50vh;margin-top:.75rem}
+input{max-width:100%}
+#score{font-size:5rem;font-weight:600;color:var(--accent);line-height:1;margin-top:2rem}
+li{margin:.35rem 0}nav{display:flex;gap:.25rem;margin:1rem 0;border-bottom:1px solid var(--line)}nav button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--mute);padding:.6rem .1rem}nav button[aria-selected=true]{color:var(--fg);border-color:var(--accent)}.row{display:flex;gap:.5rem}.row button{flex:1}.alt{background:var(--bg);color:var(--fg);border-color:var(--line)}meter{width:100%}#clock{font-size:4rem;font-weight:600;margin:.5rem 0}ul{padding-left:1.1rem;margin:0}
+</style></head><body><main>
+<h1>Shot Coach</h1>
+<nav id="nav"></nav>
+<section data-tab="Analyze">
+<p class="mute">Film one shot from your shooting-hand side, whole body in frame. Trim it to about 3 seconds. </p>
+<label>Choose video<br><input type="file" id="file" accept="video/*"></label>
+<div id="stage" hidden style="position:relative"><video id="v" controls muted playsinline preload="auto"></video><canvas id="overlay" style="position:absolute;left:0;top:.75rem;width:100%;height:calc(100% - .75rem);object-fit:contain;pointer-events:none"></canvas></div>
+<select id="hand" aria-label="Shooting hand"><option>Right-handed</option><option>Left-handed</option></select>
+<input id="key" type="password" aria-label="Gemini API key" placeholder="Gemini API key (for AI coaching)" style="width:100%;box-sizing:border-box;font:inherit;padding:.7rem;margin-top:.75rem">
+<p class="mute">With a key, still frames from your video are sent to Google. On the free tier Google may use them to improve its products. The key is saved in this browser.</p>
+<button id="go" disabled>Analyze shot</button>
+<p id="msg" class="mute" role="status"></p>
+<div id="out"></div>
+<div id="last"></div>
+</section>
+<section data-tab="Track">
+<p class="mute">Pick a spot, then tap after each shot.</p>
+<select id="spot" aria-label="Spot"><option>Close range</option><option>Free throw</option><option>Mid-range</option><option>Corner three</option><option>Wing three</option><option>Top of the key</option></select>
+<div class="row"><button id="make">Make</button><button id="miss" class="alt">Miss</button></div>
+<div class="row"><button id="undo" class="alt">Undo</button><button id="reset" class="alt">Reset all</button></div>
+<div id="stats"></div>
+</section>
+<section data-tab="Train">
+<select id="plan" aria-label="Workout"></select>
+<h2 id="step"></h2><p id="how"></p><div id="clock"></div>
+<div class="row"><button id="start">Start</button><button id="next" class="alt">Next drill</button></div>
+</section>
+<section data-tab="Fix">
+<p class="mute">What does your miss look like?</p>
+<select id="problem" aria-label="Miss type"></select>
+<p id="answer"></p>
+<h2>Ask the coach</h2>
+<input id="q" aria-label="Your question" placeholder="Why do I miss when tired?" style="width:100%;box-sizing:border-box;font:inherit;padding:.7rem;margin-top:.75rem">
+<button id="ask">Ask</button>
+<p id="reply" style="white-space:pre-wrap"></p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id),v=$('v');
+let url,busy=false,model=null,track=[],stamp=0;
+const say=t=>$('msg').textContent=t;
+const ready=()=>$('go').disabled=busy||!url;
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,x)=>{try{localStorage.setItem(k,JSON.stringify(x))}catch(e){}};
+const el=(tag,text,to)=>{const n=document.createElement(tag);n.textContent=text;to.append(n);return n};
+function history_(){const h=load('hist',[]),box=$('last');box.textContent='';if(!h.length)return;el('h2','Your progress',box);h.slice(-6).reverse().forEach(x=>{el('p',x.date+': '+x.score,box).className='mute';const m=el('meter','',box);m.max=100;m.value=x.score})}
+history_();
+const cv=$('overlay'),g=cv.getContext('2d');
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);v.src=url;$('stage').hidden=false;track=[];g.clearRect(0,0,cv.width,cv.height);$('out').textContent='';ready()};
+v.onerror=()=>say('This video won\u2019t play here. Try an MP4 file.');
+const wait=(n,ev)=>new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('The video took too long to load.')),8000);n.addEventListener(ev,()=>{clearTimeout(t);ok()},{once:true})});
+async function getModel(){
+ if(model)return model;
+ const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+ const m=await import(base+'/vision_bundle.mjs');
+ const files=await m.FilesetResolver.forVisionTasks(base+'/wasm');
+ return model=await m.PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'},runningMode:'VIDEO',numPoses:1});
+}
+const angle=(a,b,c)=>{const d=Math.abs(Math.atan2(a.y-b.y,a.x-b.x)-Math.atan2(c.y-b.y,c.x-b.x))*180/Math.PI;return d>180?360-d:d};
+function draw(){
+ g.clearRect(0,0,cv.width,cv.height);
+ const f=track.find(x=>Math.abs(x.t-v.currentTime)<.05);if(!f)return;
+ g.strokeStyle='#ff8a42';g.lineWidth=Math.max(3,cv.width/150);g.beginPath();
+ [f.p.slice(0,3),[f.p[0],f.p[3],f.p[4],f.p[5]]].forEach(line=>line.forEach((q,i)=>i?g.lineTo(q.x,q.y):g.moveTo(q.x,q.y)));
+ g.stroke();
+}
+(function loop(){draw();requestAnimationFrame(loop)})();
+async function scan(){
+ if(v.readyState<2)await wait(v,'loadeddata');
+ const d=v.duration;
+ if(!isFinite(d)||d>12)throw new Error('Trim the video to one shot (under 12 seconds).');
+ v.pause();cv.width=v.videoWidth;cv.height=v.videoHeight;track=[];
+ const ids=$('hand').value==='Right-handed'?[12,14,16,24,26,28]:[11,13,15,23,25,27];
+ for(let t=.01;t<d;t+=1/15){
+  const p=wait(v,'seeked');v.currentTime=t;await p;
+  const pose=model.detectForVideo(v,stamp+=67).landmarks[0];
+  if(pose&&ids.every(i=>pose[i].visibility>.4))track.push({t,p:ids.map(i=>({x:pose[i].x*cv.width,y:pose[i].y*cv.height}))});
+  say('Tracking\u2026 '+Math.round(t/d*100)+'%');
+ }
+}
+function judge(){
+ // points: 0 shoulder, 1 elbow, 2 wrist, 3 hip, 4 knee, 5 ankle
+ let r=-1;
+ track.forEach((f,i)=>{if(f.p[2].y<f.p[0].y&&angle(f.p[0],f.p[1],f.p[2])>140&&(r<0||f.p[2].y<track[r].p[2].y))r=i});
+ if(r<0)throw new Error('No shot release found. Film from your shooting side with your whole body in frame.');
+ const rel=track[r],before=track.slice(0,r+1).filter(f=>rel.t-f.t<1.5);
+ const knee=Math.round(Math.min(...before.map(f=>angle(f.p[3],f.p[4],f.p[5]))));
+ const elbow=Math.round(angle(...rel.p.slice(0,3)));
+ const lean=Math.round(Math.abs(Math.atan2(rel.p[0].x-rel.p[3].x,rel.p[3].y-rel.p[0].y))*180/Math.PI);
+ let end=rel.t;for(const f of track.slice(r)){if(f.p[2].y>f.p[0].y||f.t-end>.2)break;end=f.t}
+ const hold=end-rel.t;
+ return{t:rel.t,checks:[
+  ['Knee bend',knee+'\u00b0',knee>=90&&knee<=140,knee>140?'Dip a little deeper so your legs power the shot.':'You are sinking very low. Try a shallower, quicker dip.'],
+  ['Elbow at release',elbow+'\u00b0',elbow>=155,'Extend your arm fully as you release.'],
+  ['Follow-through',hold.toFixed(1)+' s',hold>=.4,'Hold your hand up until the ball reaches the rim.'],
+  ['Body lean',lean+'\u00b0',lean<=15,'Stay more upright and land balanced.']]};
+}
+$('key').value=load('key','');
+$('key').onchange=()=>save('key',$('key').value.trim());
+async function gemini(parts,json){
+ const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':$('key').value.trim()},body:JSON.stringify({contents:[{parts}],generationConfig:json?{responseMimeType:'application/json'}:{}})});
+ if(!res.ok)throw new Error(res.status===429?'Free limit reached. Try again later.':'The AI request failed ('+res.status+'). Check your key.');
+ const data=await res.json();
+ return data.candidates[0].content.parts.map(p=>p.text||'').join('');
+}
+async function frames(release){
+ const d=v.duration,times=release==null?[...Array(8)].map((_,i)=>d*(i+.5)/8):[-.8,-.55,-.35,-.18,0,.15,.35,.6].map(x=>Math.min(d-.05,Math.max(0,release+x)));
+ const c=document.createElement('canvas'),k=Math.min(1,768/Math.max(v.videoWidth,v.videoHeight));
+ c.width=v.videoWidth*k;c.height=v.videoHeight*k;
+ const out=[];
+ for(const t of times){
+  const p=wait(v,'seeked');v.currentTime=t;await p;
+  c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  out.push({inline_data:{mime_type:'image/jpeg',data:c.toDataURL('image/jpeg',.8).split(',')[1]}});
+ }
+ return out;
+}
+async function coach(r){
+ const nums=r?r.checks.map(c=>c[0]+': '+c[1]).join(', '):'none';
+ const prompt='You are a supportive basketball shooting coach. These frames are in time order from one shot by a '+$('hand').value+' player. Rough side-view measurements from pose tracking (may be wrong): '+nums+'. Judge only what is visible. If there is no shot, say so in summary and leave the lists empty. Reply as JSON: {"summary":"two sentences","good":["..."],"fix":["up to 3, most important first, each saying what you see and how to change it"],"drills":["up to 3 with reps"]}';
+ return JSON.parse(await gemini([{text:prompt},...await frames(r&&r.t)],true));
+}
+$('go').onclick=async()=>{
+ busy=true;ready();const o=$('out');o.textContent='';
+ let r=null,note='';
+ try{
+  try{say('Loading the tracker\u2026');await getModel();await scan();r=judge()}catch(e){note=e.message}
+  if(v.readyState<2)await wait(v,'loadeddata');
+  if(!isFinite(v.duration)||v.duration>12)throw new Error('Trim the video to one shot (under 12 seconds).');
+  if(r){
+   const score=r.checks.filter(c=>c[2]).length*25;
+   el('div',score,o).id='score';
+   r.checks.forEach(([n,val,ok,tip])=>{el('h2',(ok?'\u2713 ':'Fix: ')+n+' ('+val+')',o);if(!ok)el('p',tip,o)});
+   el('button','Replay in slow motion',o).onclick=()=>{v.currentTime=0;v.playbackRate=.25;v.play()};
+   el('button','Show release',o).onclick=()=>{v.pause();v.currentTime=r.t};
+   save('hist',[...load('hist',[]),{date:new Date().toLocaleDateString(),score}].slice(-30));history_();
+  }
+  if($('key').value.trim()){
+   say('AI coach is reviewing your shot\u2026');
+   const a=await coach(r);
+   el('h2','AI coach',o);el('p',a.summary,o);
+   [['Working well',a.good],['Fix first',a.fix],['Drills',a.drills]].forEach(([n,list])=>{if(!list||!list.length)return;el('h2',n,o);const u=el('ul','',o);list.forEach(t=>el('li',t,u))});
+  }else if(r)note='Add a Gemini key for written AI coaching.';
+  if(r)v.currentTime=r.t;
+  say(note||'Rough feedback. Lighting and camera angle affect it.');
+ }catch(e){say(e.message||'Analysis failed. Check your connection and try again.')}
+ busy=false;ready();
+};
+$('ask').onclick=async()=>{
+ const q=$('q').value.trim();if(!q)return;
+ if(!$('key').value.trim()){$('reply').textContent='Add your key on the Analyze tab first.';return}
+ $('ask').disabled=true;$('reply').textContent='Thinking\u2026';
+ try{$('reply').textContent=await gemini([{text:'You are a concise, supportive basketball shooting coach. Under 100 words, plain text. '+q}])}catch(e){$('reply').textContent=e.message}
+ $('ask').disabled=false;
+};
+const tabs=document.querySelectorAll('section[data-tab]');
+function show(name){tabs.forEach(s=>s.hidden=s.dataset.tab!==name);[...$('nav').children].forEach(b=>b.setAttribute('aria-selected',b.textContent===name))}
+tabs.forEach(s=>{const b=el('button',s.dataset.tab,$('nav'));b.onclick=()=>show(s.dataset.tab)});show('Analyze');
+let log=load('log',[]);
+function stats(){const box=$('stats');box.textContent='';const line=(name,a)=>{if(!a.length)return;const made=a.filter(x=>x.made).length;el('p',name+': '+made+'/'+a.length+' ('+Math.round(made/a.length*100)+'%)',box);const m=el('meter','',box);m.max=a.length;m.value=made};line('All shots',log);[...$('spot').options].forEach(o=>line(o.value,log.filter(x=>x.spot===o.value)))}
+const add=made=>{log.push({spot:$('spot').value,made});save('log',log);stats()};
+$('make').onclick=()=>add(true);$('miss').onclick=()=>add(false);
+$('undo').onclick=()=>{log.pop();save('log',log);stats()};
+let sure=false;$('reset').onclick=()=>{if(!sure){sure=true;$('reset').textContent='Tap again to reset';return}sure=false;$('reset').textContent='Reset all';log=[];save('log',log);stats()};
+stats();
+const plans={'Form basics (10 min)':[['One-hand shots',180,'Stand close. Shooting hand only, hold the follow-through.'],['Guide hand added',180,'Guide hand rests on the side and does not push.'],['Step back',240,'Move out one step after 5 makes in a row.']],'Game shooting (15 min)':[['Catch and shoot',300,'Spin the ball to yourself, land balanced, shoot.'],['Off one dribble',300,'Alternate left and right.'],['Free throws',300,'Same routine every time.']],'Range builder (12 min)':[['Close makes',180,'Smooth rhythm, swish if you can.'],['Mid-range',300,'Let your legs add the power.'],['Threes',240,'Back up only while your form stays the same.']]};
+Object.keys(plans).forEach(k=>el('option',k,$('plan')));
+let i=0,left=0,timer=null;
+function clock(){$('clock').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')}
+function stop(){clearInterval(timer);timer=null;$('start').textContent='Start'}
+function drill(){stop();const p=plans[$('plan').value],d=p[i];$('step').textContent=(i+1)+' of '+p.length+': '+d[0];$('how').textContent=d[2];left=d[1];clock()}
+$('plan').onchange=()=>{i=0;drill()};$('next').onclick=()=>{i=(i+1)%plans[$('plan').value].length;drill()};
+$('start').onclick=()=>{if(timer)return stop();if(!left)drill();let end=Date.now()+left*1000;$('start').textContent='Pause';timer=setInterval(()=>{left=Math.max(0,Math.round((end-Date.now())/1000));clock();if(!left){stop();$('how').textContent='Time. Tap Next drill.'}},250)};
+drill();
+const fixes={'Short':'Use more legs. Bend, then rise and release in one motion.','Long':'Aim for a higher arc and relax your arm. Keep the same follow-through.','Left or right':'Check that your elbow, wrist and feet point toward the rim, and that your guide thumb is not pushing.','Flat arc':'Release higher and finish with your elbow above your eyes.','Side spin':'Let the ball roll off your index and middle fingers. Keep the guide hand still.'};
+Object.keys(fixes).forEach(k=>el('option',k,$('problem')));
+($('problem').onchange=()=>$('answer').textContent=fixes[$('problem').value])();
+</script></body></html>
